@@ -1,0 +1,132 @@
+-- 99 Nights In The Forest | Cheat Menu
+-- Client-side Utility Menu
+-- Executor Required
+
+-- SERVICES
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UIS = game:GetService("UserInputService")
+local player = Players.LocalPlayer
+local char = player.Character or player.CharacterAdded:Wait()
+local hrp = char:WaitForChild("HumanoidRootPart")
+local humanoid = char:WaitForChild("Humanoid")
+
+-- STATES
+local AutoFarm = false
+local AutoCollect = false
+local SpeedHack = false
+local InfJump = false
+local ESP = false
+
+------------------------------------------------
+-- GUI
+------------------------------------------------
+local gui = Instance.new("ScreenGui", game.CoreGui)
+gui.Name = "ForestCheatMenu"
+
+local frame = Instance.new("Frame", gui)
+frame.Size = UDim2.fromScale(0.25,0.45)
+frame.Position = UDim2.fromScale(0.05,0.25)
+frame.BackgroundColor3 = Color3.fromRGB(20,20,20)
+frame.Active = true
+frame.Draggable = true
+
+local UIList = Instance.new("UIListLayout", frame)
+UIList.Padding = UDim.new(0,6)
+
+local function Button(text, callback)
+    local btn = Instance.new("TextButton", frame)
+    btn.Size = UDim2.fromScale(1,0.1)
+    btn.Text = text
+    btn.TextColor3 = Color3.new(1,1,1)
+    btn.BackgroundColor3 = Color3.fromRGB(40,40,40)
+    btn.MouseButton1Click:Connect(callback)
+end
+
+------------------------------------------------
+-- FEATURES
+------------------------------------------------
+
+-- AUTO FARM
+Button("Auto Farm", function()
+    AutoFarm = not AutoFarm
+end)
+
+task.spawn(function()
+    while task.wait(1) do
+        if AutoFarm and workspace:FindFirstChild("Enemies") then
+            for _,e in pairs(workspace.Enemies:GetChildren()) do
+                if e:FindFirstChild("HumanoidRootPart") then
+                    hrp.CFrame = e.HumanoidRootPart.CFrame * CFrame.new(0,3,0)
+                end
+            end
+        end
+    end
+end)
+
+-- AUTO COLLECT
+Button("Auto Collect", function()
+    AutoCollect = not AutoCollect
+end)
+
+task.spawn(function()
+    while task.wait(1) do
+        if AutoCollect and workspace:FindFirstChild("Items") then
+            for _,i in pairs(workspace.Items:GetChildren()) do
+                if i:IsA("BasePart") then
+                    hrp.CFrame = i.CFrame
+                end
+            end
+        end
+    end
+end)
+
+-- SPEED HACK
+Button("Speed Hack", function()
+    SpeedHack = not SpeedHack
+    humanoid.WalkSpeed = SpeedHack and 60 or 16
+end)
+
+-- INFINITE JUMP
+Button("Infinite Jump", function()
+    InfJump = not InfJump
+end)
+
+UIS.JumpRequest:Connect(function()
+    if InfJump then
+        humanoid:ChangeState("Jumping")
+    end
+end)
+
+-- ESP (Basic)
+Button("ESP", function()
+    ESP = not ESP
+    if ESP and workspace:FindFirstChild("Enemies") then
+        for _,e in pairs(workspace.Enemies:GetChildren()) do
+            if e:FindFirstChild("HumanoidRootPart") then
+                local box = Instance.new("BoxHandleAdornment", e)
+                box.Size = e:GetExtentsSize()
+                box.Adornee = e
+                box.AlwaysOnTop = true
+                box.ZIndex = 5
+                box.Color3 = Color3.fromRGB(255,0,0)
+            end
+        end
+    end
+end)
+
+-- ANTI IDLE
+Button("Anti AFK", function()
+    for _,v in pairs(getconnections(player.Idled)) do
+        v:Disable()
+    end
+end)
+
+------------------------------------------------
+-- TOGGLE MENU (RightShift)
+------------------------------------------------
+UIS.InputBegan:Connect(function(i)
+    if i.KeyCode == Enum.KeyCode.RightShift then
+        frame.Visible = not frame.Visible
+    end
+end)
